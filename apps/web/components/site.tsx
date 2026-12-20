@@ -29,7 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 sm:gap-8">
           <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-bold">
             <Mark />
             ParentOS
@@ -41,9 +41,9 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {webOpen ? (
-              <Link href="/login" className="whitespace-nowrap rounded-lg px-3 py-2 font-semibold text-brand hover:bg-sunken">
+              <Link href="/login" className="whitespace-nowrap rounded-lg px-2 py-2 font-semibold text-brand sm:px-3 hover:bg-sunken">
                 Sign in
               </Link>
             ) : null}

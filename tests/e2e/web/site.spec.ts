@@ -45,6 +45,9 @@ test("public pages pass accessibility checks and fit small and wide screens", as
       await page.goto(p);
       await fits(page);
       await a11y(page);
+      // Other devices draw text wider than this one, so leave room for that.
+      await page.addStyleTag({ content: "body, body * { font-family: Verdana, 'DejaVu Sans', sans-serif !important }" });
+      await fits(page);
     }
 });
 test("legal pages are labelled as drafts and kept out of search", async ({ page, request }) => {
