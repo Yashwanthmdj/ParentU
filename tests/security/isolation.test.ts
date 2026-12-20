@@ -157,3 +157,15 @@ describe("administrators (45)", () => {
     );
   });
 });
+describe("table-wide reads", () => {
+  it("narrow to the caller's own rows before any per-row permission check", async () => {
+    const open = (
+      await sql(`select t.tablename from pg_tables t where t.schemaname = 'public'
+        and exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename)
+        and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename and p.permissive = 'RESTRICTIVE')
+        and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename and p.qual like '%user_id = auth.uid()%') order by 1`)
+    ).map((r) => r.tablename);
+    // Shared by everyone, or found by who created the row. A new family table here means a missing family_first policy.
+    expect(open).toEqual(["announcements", "feature_flags", "plans"]);
+  });
+});

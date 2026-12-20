@@ -150,3 +150,53 @@ for (const scheme of ["light", "dark"] as const)
       await a11y(page);
     }
   });
+for (const [w, h, locale] of [
+  [320, 640, "te"],
+  [430, 932, "hi"],
+  [820, 1180, "en"],
+  [1280, 800, "hi"],
+] as const)
+  test(`main screens fit ${w}px in ${locale} with long names`, async ({ page }) => {
+    const f = await family("Venkatanarasimharajuvaripeta Lakshmi", ["Satyanarayanamurthy Chandrasekhar"]);
+    await must(f.owner.db.from("profiles").update({ locale }).eq("user_id", f.owner.id).select());
+    await must(
+      f.owner.db
+        .from("expenses")
+        .insert({
+          family_id: f.id,
+          title: "Annual transport, laboratory and examination fee for the whole year",
+          category: "books",
+          amount_minor: 123456789,
+          currency: "INR",
+          due_on: day(0),
+        })
+        .select(),
+    );
+    await page.setViewportSize({ width: w, height: h });
+    await enter(page, f.owner);
+    for (const to of [
+      "/home",
+      "/map",
+      "/family",
+      "/messages",
+      "/more",
+      "/settings",
+      "/emergency",
+      "/pickup",
+      "/calendar",
+      "/expenses",
+      "/documents",
+      "/plan",
+      `/child/${f.child}?tab=education`,
+    ]) {
+      await page.goto(to);
+      await page.waitForLoadState("networkidle");
+      await fits(page);
+    }
+    await page.goto("/home");
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: `.local/shots/fit-${w}-home.png` });
+    await page.goto("/expenses");
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: `.local/shots/fit-${w}-expenses.png` });
+  });

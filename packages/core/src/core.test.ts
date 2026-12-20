@@ -69,9 +69,9 @@ describe("recurrence", () => {
     expect(days({ starts_local: "2024-02-29T10:00", recurrence: { freq: "yearly" } }, "2024-01-01", "2029-01-01")).toEqual(["2024-02-29", "2028-02-29"]);
   });
   it("stays fast for an old daily event", () => {
-    const t = performance.now();
+    const t = process.cpuUsage(); // processor time, so other work on the machine doesn't count
     expect(days({ starts_local: "2000-01-01T10:00", recurrence: { freq: "daily" } }, "2026-01-01", "2026-01-31")).toHaveLength(31);
-    expect(performance.now() - t).toBeLessThan(500);
+    expect(process.cpuUsage(t).user / 1000).toBeLessThan(200);
   });
   it("exports a valid calendar", () => {
     const i = c.toIcs([{ ...ev({ recurrence: { freq: "weekly", weekdays: [1] } }), title: "Tuition; maths, A" }]);

@@ -155,7 +155,7 @@ export const useProfile = () => {
 };
 export function useFamilies() {
   const u = useApp((s) => s.userId);
-  return useData(["families", u], () => client.families(), { enabled: !!u });
+  return useData(["families", u], () => client.families(), { enabled: !!u, every: 60_000 }); // access can end at any moment, so never trust a saved copy for long
 }
 /** The family on screen. Only render under the signed-in gate, which guarantees one exists. */
 export function useFamily(): FamilyContext {
@@ -204,11 +204,8 @@ export function useLive(userId: string | null) {
           dirty.clear();
         }, 150);
       });
-    let dropped = false;
-    ch.subscribe((st) => {
-      if (st === "SUBSCRIBED" && dropped) void queries.invalidateQueries();
-      dropped = st !== "SUBSCRIBED";
-    });
+    // Anything that changed before the connection was up, or while it was down, was missed: ask again once it is live.
+    ch.subscribe((st) => void (st === "SUBSCRIBED" && queries.invalidateQueries()));
     return () => {
       clearTimeout(timer);
       void db.removeChannel(ch);

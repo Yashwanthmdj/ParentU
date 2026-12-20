@@ -1,6 +1,7 @@
 // Says what this computer can and cannot run, and how to fix what is missing.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { url } from "./stack/config.mjs";
 const run = (c, ...a) => {
   try {
     return execFileSync(c, a, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
@@ -35,7 +36,7 @@ const need = [
     ["darwin-arm64", "linux-x64"].includes(`${process.platform}-${process.arch}`) ? `${process.platform}-${process.arch}` : null,
     "Use the Supabase CLI with Docker",
   ],
-  ["Local backend running", (await up("http://127.0.0.1:55321/health")) ? "yes" : null, "pnpm db:start"],
+  ["Local backend running", (await up(`${url}/health`)) ? "yes" : null, "pnpm db:start"],
   ["App settings", existsSync("apps/web/.env.local") && existsSync("apps/mobile/.env.local") ? "yes" : null, "pnpm db:start writes them; or copy .env.example"],
 ];
 const maybe = [

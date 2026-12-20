@@ -82,7 +82,7 @@ function Gate({ children }: { children: ReactNode }) {
         clearTimeout(h);
         h = setTimeout(() => void qc.invalidateQueries(), 200);
       });
-    ch.subscribe();
+    ch.subscribe((st) => void (st === "SUBSCRIBED" && qc.invalidateQueries())); // catch up on anything missed while not connected
     return () => {
       clearTimeout(h);
       void db.removeChannel(ch);

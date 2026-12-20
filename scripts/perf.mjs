@@ -19,28 +19,25 @@ const must = async (q) => {
 const fam = await must(db.rpc("create_family", { p_name: "Perf", p_country: "IN", p_currency: "INR", p_timezone: "Asia/Kolkata", p_display_name: "Perf" }));
 const child = await must(db.rpc("create_child", { p_family: fam, p_name: "Mira" }));
 const mine = (await c.query("select id from family_members where user_id=$1", [me])).rows[0].id;
-const conv =
-  (await c.query("select id from conversations where family_id=$1 limit 1", [fam])).rows[0]?.id ??
-  (await must(db.rpc("start_conversation", { p_family: fam, p_members: [mine], p_title: "All" })));
+const conv = (await c.query("insert into conversations(family_id,kind,title,created_by) values ($1,'group','All',$2) returning id", [fam, me])).rows[0].id;
+await c.query("insert into conversation_members(conversation_id,member_id,family_id) values ($1,$2,$3)", [conv, mine, fam]);
 await c.query("set session_replication_role = replica"); // bulk filler: skip triggers
 await c.query(
   `insert into families(id,name,country,currency,timezone,created_by) select gen_random_uuid(),'Filler '||g,'IN','INR','Asia/Kolkata',$1 from generate_series(1,${FAM}) g`,
   [me],
 );
 await c.query(
-  `insert into expenses(family_id,title,category,amount_minor,currency,due_on,created_by) select f.id,'Fee','other',1000+g,'INR',current_date-g,$1 from families f, generate_series(1,20) g`,
+  `insert into expenses(family_id,title,category,amount_minor,currency,due_on,created_by) select f.id,'Fee','books',1000+g,'INR',current_date-g,$1 from families f, generate_series(1,20) g`,
   [me],
 );
 await c.query(
-  `insert into expenses(family_id,title,category,amount_minor,currency,due_on,created_by) select $2,'Fee '||g,'other',1000+g,'INR',current_date-g%700,$1 from generate_series(1,2000) g`,
+  `insert into expenses(family_id,title,category,amount_minor,currency,due_on,created_by) select $2,'Fee '||g,'books',1000+g,'INR',current_date-g%700,$1 from generate_series(1,2000) g`,
   [me, fam],
 );
-await c
-  .query(
-    `insert into messages(id,conversation_id,family_id,sender_id,body,created_at) select gen_random_uuid(),$1,$2,$3,'Message '||g,now()-g*interval '1 minute' from generate_series(1,20000) g`,
-    [conv, fam, mine],
-  )
-  .catch((e) => console.log("messages filler:", e.message));
+await c.query(
+  `insert into messages(id,conversation_id,family_id,sender_id,body,created_at) select gen_random_uuid(),$1,$2,$3,'Message '||g,now()-g*interval '1 minute' from generate_series(1,20000) g`,
+  [conv, fam, mine],
+);
 await c.query("set session_replication_role = origin");
 await c.query("analyze");
 const counts = (await c.query("select (select count(*) from families)::int families,(select count(*) from expenses)::int expenses,(select count(*) from messages)::int messages"))
@@ -53,16 +50,20 @@ const tests = {
   entitlements: () => db.rpc("my_entitlements", { p_family: fam }),
   "expenses with no family filter (RLS alone)": () => db.from("expenses").select("id").limit(50),
 };
-const out = {};
+const out = {},
+  other = createClient(url, secrets().anon, { auth: { persistSession: false } });
+if ((await other.auth.signUp({ email: `x${email}`, password: "parentos-demo" })).error) throw new Error("sign up");
+tests["a stranger, no filter (must be empty)"] = () => other.from("expenses").select("id").limit(50);
 for (const [n, f] of Object.entries(tests)) {
   const t = [];
+  let rows;
   for (let i = 0; i < 40; i++) {
     const s = performance.now();
-    await must(f());
+    rows = (await must(f()))?.length ?? 1;
     t.push(performance.now() - s);
   }
   t.sort((a, b) => a - b);
-  out[n] = { "median ms": +t[20].toFixed(1), "p95 ms": +t[37].toFixed(1) };
+  out[n] = { rows, "median ms": +t[20].toFixed(1), "p95 ms": +t[37].toFixed(1) };
 }
 console.log(counts, "child", !!child);
 console.table(out);

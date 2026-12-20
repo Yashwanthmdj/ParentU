@@ -11,3 +11,5 @@ create table storage.objects (id uuid primary key default gen_random_uuid(), buc
 alter table storage.objects enable row level security; alter table storage.buckets enable row level security;
 grant all on storage.objects, storage.buckets to service_role; grant select, insert, update, delete on storage.objects to authenticated, anon;
 create schema local_dev; create table local_dev.migrations (name text primary key, applied_at timestamptz default now());
+-- The same limits a hosted Supabase project sets.
+alter role anon set statement_timeout = '3s'; alter role authenticated set statement_timeout = '8s';

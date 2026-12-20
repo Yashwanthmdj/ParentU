@@ -263,11 +263,13 @@ export function Item({
   last?: boolean;
   strike?: boolean;
 }) {
+  // Beside a long button the words keep a readable width, and the button moves to the next line.
+  const fill: ViewStyle = right ? { flexGrow: 1, flexShrink: 1, flexBasis: 130 } : { flex: 1 };
   const { c } = useTheme(),
     words = (
       <>
         {left}
-        <View style={{ flex: 1, gap: 1 }}>
+        <View style={{ ...fill, gap: 1 }}>
           <Txt bold style={strike ? { textDecorationLine: "line-through", opacity: 0.6 } : undefined}>
             {title}
           </Txt>
@@ -280,20 +282,24 @@ export function Item({
       </>
     );
   const row: ViewStyle = { flexDirection: "row", alignItems: "center", gap: 12 },
-    st: ViewStyle = { ...row, minHeight: 56, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderColor: c.line };
+    st: ViewStyle = { ...row, flexWrap: right ? "wrap" : "nowrap", rowGap: 4, minHeight: 56, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderColor: c.line };
   // Controls on the right sit beside the pressable row, never inside it, so screen readers can reach both.
   return onPress ? (
     <View style={[st, { paddingVertical: 0 }]}>
-      <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [row, { flex: 1, minHeight: 56, paddingVertical: 10, opacity: pressed ? 0.6 : 1 }]}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={({ pressed }) => [row, { ...fill, ...(right && left ? { flexBasis: 190 } : null), minHeight: 56, paddingVertical: 10, opacity: pressed ? 0.6 : 1 }]}
+      >
         {words}
         {right ? null : <ChevronRight size={20} color={c.muted} />}
       </Pressable>
-      {right ? <View>{right}</View> : null}
+      {right ? <View style={{ marginLeft: "auto" }}>{right}</View> : null}
     </View>
   ) : (
     <View style={st}>
       {words}
-      {right ? <View>{right}</View> : null}
+      {right ? <View style={{ marginLeft: "auto" }}>{right}</View> : null}
     </View>
   );
 }
