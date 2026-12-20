@@ -25,3 +25,5 @@ android/
 *.jks
 google-services.json
 GoogleService-Info.plist
+apps/*/AGENTS.md
+apps/*/CLAUDE.md

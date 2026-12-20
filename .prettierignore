@@ -1,6 +1,10 @@
 pnpm-lock.yaml
 .local
 .next
+.expo
 dist
+test-results
 packages/api-client/src/database.ts
 *.sql
+next-env.d.ts
+expo-env.d.ts

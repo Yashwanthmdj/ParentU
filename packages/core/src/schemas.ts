@@ -16,8 +16,23 @@ export const eventSchema = z.object({ title: text(160), date, time: z.union([z.l
 export const contactSchema = z.object({ email: z.email("form.email"), subject: text(160), body: text(4000) });
 export const waitlistSchema = z.object({ email: z.email("form.email"), country: z.enum(["IN", "US", "OTHER"]) });
 /** What an external model must return for a notice. Anything else is rejected, and a person still confirms it. */
-export const circularOutput = z.object({ title: z.string().max(160), event_on: z.union([date, z.null()]), uniform: z.string().max(120), items: z.array(z.object({ label: z.string().min(1).max(120), quantity: z.int().min(1).max(99) })).max(40), amount_minor: z.int().min(1).max(1e9).nullable(), currency: z.enum(["INR", "USD"]), due_on: z.union([date, z.null()]), action: z.string().max(160), cancelled: z.boolean(), correction: z.boolean() });
-export const reportOutput = z.object({ rows: z.array(z.object({ subject: z.string().min(1).max(60), marks: z.number().min(0).nullable(), max_marks: z.number().positive().nullable(), grade: z.string().max(10).nullable() })).max(40) });
+export const circularOutput = z.object({
+  title: z.string().max(160),
+  event_on: z.union([date, z.null()]),
+  uniform: z.string().max(120),
+  items: z.array(z.object({ label: z.string().min(1).max(120), quantity: z.int().min(1).max(99) })).max(40),
+  amount_minor: z.int().min(1).max(1e9).nullable(),
+  currency: z.enum(["INR", "USD"]),
+  due_on: z.union([date, z.null()]),
+  action: z.string().max(160),
+  cancelled: z.boolean(),
+  correction: z.boolean(),
+});
+export const reportOutput = z.object({
+  rows: z
+    .array(z.object({ subject: z.string().min(1).max(60), marks: z.number().min(0).nullable(), max_marks: z.number().positive().nullable(), grade: z.string().max(10).nullable() }))
+    .max(40),
+});
 /** First problem per field, as translation keys. */
 export function fieldErrors(r: { success: boolean; error?: z.ZodError }): Record<string, string> {
   const out: Record<string, string> = {};

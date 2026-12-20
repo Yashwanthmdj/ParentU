@@ -19,21 +19,23 @@ const builds = {
 export async function install() {
   const set = builds[`${process.platform}-${process.arch}`];
   if (!set) throw new Error(`No pinned native build for ${process.platform}-${process.arch}. Use the Supabase CLI with Docker instead.`);
-  await Promise.all(Object.entries(set).map(async ([name, [href, sha]]) => {
-    const dir = join(local, "bin", name);
-    if (existsSync(join(dir, ".ok"))) return;
-    mkdirSync(dir, { recursive: true });
-    console.log(`Downloading ${name}…`);
-    const res = await fetch(href);
-    if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
-    const data = Buffer.from(await res.arrayBuffer());
-    const got = createHash("sha256").update(data).digest("hex");
-    if (got !== sha) throw new Error(`${name}: checksum mismatch (${got})`);
-    const archive = join(dir, href.endsWith("xz") ? "a.tar.xz" : "a.tar.gz");
-    writeFileSync(archive, data);
-    execFileSync("tar", ["-xf", archive, "-C", dir]);
-    writeFileSync(join(dir, ".ok"), sha);
-    console.log(`${name}: verified, ${readdirSync(dir).join(" ")}`);
-  }));
+  await Promise.all(
+    Object.entries(set).map(async ([name, [href, sha]]) => {
+      const dir = join(local, "bin", name);
+      if (existsSync(join(dir, ".ok"))) return;
+      mkdirSync(dir, { recursive: true });
+      console.log(`Downloading ${name}…`);
+      const res = await fetch(href);
+      if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+      const data = Buffer.from(await res.arrayBuffer());
+      const got = createHash("sha256").update(data).digest("hex");
+      if (got !== sha) throw new Error(`${name}: checksum mismatch (${got})`);
+      const archive = join(dir, href.endsWith("xz") ? "a.tar.xz" : "a.tar.gz");
+      writeFileSync(archive, data);
+      execFileSync("tar", ["-xf", archive, "-C", dir]);
+      writeFileSync(join(dir, ".ok"), sha);
+      console.log(`${name}: verified, ${readdirSync(dir).join(" ")}`);
+    }),
+  );
 }
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[2] === "--run") await install();

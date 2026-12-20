@@ -13,12 +13,20 @@ export function formatMoney(minor: number, currency: Currency, locale = "en"): s
   const tag = currency === "INR" ? `${locale}-IN` : locale === "en" ? "en-US" : `${locale}-IN`;
   return new Intl.NumberFormat(tag, { style: "currency", currency, minimumFractionDigits: minor % 100 === 0 ? 0 : 2 }).format(minor / 100);
 }
-export interface ExpenseLike { amount_minor: number; currency: Currency; category: string; child_id: string | null; due_on: string; paid_on: string | null }
+export interface ExpenseLike {
+  amount_minor: number;
+  currency: Currency;
+  category: string;
+  child_id: string | null;
+  due_on: string;
+  paid_on: string | null;
+}
 /** Totals never mix currencies. */
 export function totalsBy<T extends ExpenseLike>(rows: T[], key: (r: T) => string): Map<string, Partial<Record<Currency, number>>> {
   const out = new Map<string, Partial<Record<Currency, number>>>();
   for (const r of rows) {
-    const k = key(r), t = out.get(k) ?? {};
+    const k = key(r),
+      t = out.get(k) ?? {};
     t[r.currency] = (t[r.currency] ?? 0) + r.amount_minor;
     out.set(k, t);
   }

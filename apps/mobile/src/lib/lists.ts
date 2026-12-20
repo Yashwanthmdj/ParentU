@@ -1,2 +1,30 @@
-export const docCats = ["birth_certificate", "school_record", "report_card", "transfer_certificate", "admission", "identity", "passport", "insurance", "medical_report", "vaccination", "prescription", "fee_receipt", "certificate", "other"] as const;
-export const expenseCats = ["school_fees", "tuition", "books", "stationery", "transportation", "sports", "healthcare", "clothing", "food", "entertainment", "pocket_money", "miscellaneous"] as const;
+export const docCats = [
+  "birth_certificate",
+  "school_record",
+  "report_card",
+  "transfer_certificate",
+  "admission",
+  "identity",
+  "passport",
+  "insurance",
+  "medical_report",
+  "vaccination",
+  "prescription",
+  "fee_receipt",
+  "certificate",
+  "other",
+] as const;
+export const expenseCats = [
+  "school_fees",
+  "tuition",
+  "books",
+  "stationery",
+  "transportation",
+  "sports",
+  "healthcare",
+  "clothing",
+  "food",
+  "entertainment",
+  "pocket_money",
+  "miscellaneous",
+] as const;

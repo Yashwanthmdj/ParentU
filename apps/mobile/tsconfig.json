@@ -2,20 +2,10 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"]
     },
-    "types": [
-      "node"
-    ],
-    "moduleSuffixes": [
-      ".native",
-      ""
-    ]
+    "types": ["node"],
+    "moduleSuffixes": [".native", ""]
   },
-  "include": [
-    "app",
-    "src"
-  ]
+  "include": ["app", "src"]
 }
