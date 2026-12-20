@@ -1,12 +1,14 @@
 # Deployment
 
-Nothing has been deployed. These steps are written from the configuration and **have not been run against hosted services**. Try them on a staging project first.
+**The launch site is live** at https://parentos-family.vercel.app (since 20 December 2026): public pages and waitlist only. Vercel project `parentos`, with the Supabase database `parentos-waitlist` in Mumbai, both on free plans. Vercel's free plan is for non-commercial use.
+
+The full product has not been deployed. Its steps below are written from the configuration and **have not been run against hosted services**. Try them on a staging project first.
 
 ## Launch site only (public pages and waitlist)
 
 Sign-in stays closed, and no family data is involved.
 
-1. Make a new, empty Supabase project. Run `supabase/launch/waitlist.sql` in its SQL editor. Sign-ups appear in the Table Editor under `waitlist_signups`.
+1. Make a new, empty Supabase project (the live one came from `vercel integration add supabase`, connected to Development only, so its secret keys are not given to the website). Run `supabase/launch/waitlist.sql` in its SQL editor. Sign-ups appear in the Table Editor under `waitlist_signups`.
 2. Make a Vercel project with root folder `apps/web`. Set `NEXT_PUBLIC_LAUNCH=waitlist`, `NEXT_PUBLIC_APP_ENV=production`, `NEXT_PUBLIC_SITE_URL`, and the project's address and publishable key.
 3. Check it: `SITE=https://… node tests/e2e/launch.check.ts`.
 
