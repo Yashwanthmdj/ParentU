@@ -1,5 +1,5 @@
 import { avatar, palette, radius, space, touch, type, type Theme } from "@parentos/design-tokens";
-import { errorKey, todayIn } from "@parentos/core";
+import { clockLabel, errorKey, todayIn } from "@parentos/core";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, CircleAlert, WifiOff, X, type LucideIcon } from "lucide-react-native";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -949,15 +949,16 @@ export function Toast() {
 }
 /** The day line: one thread through the day, with each child's own colour as the bead. */
 export function DayLine({ rows, allDay }: { rows: { key: string; time: string | null; title: string; who?: string; color?: string | null; past?: boolean }[]; allDay: string }) {
-  const { c } = useTheme();
+  const { c } = useTheme(),
+    l = useApp((s) => s.locale);
   return (
     <View>
       {rows.map((s, i) => {
         const [bg, fg] = avatar(s.color);
         return (
-          <View key={s.key} style={{ flexDirection: "row", minHeight: 52, opacity: s.past ? 0.62 : 1 }}>
-            <Txt v="caption" bold tone="muted" style={{ width: 58, paddingTop: 2, fontVariant: ["tabular-nums"] }}>
-              {s.time ?? allDay}
+          <View key={s.key} style={{ flexDirection: "row", minHeight: 52 }}>
+            <Txt v="caption" bold tone="muted" style={{ width: 68, paddingTop: 2, fontVariant: ["tabular-nums"] }}>
+              {s.time ? clockLabel(s.time, l) : allDay}
             </Txt>
             <View style={{ width: 26, alignItems: "center" }}>
               {i < rows.length - 1 ? <View style={{ position: "absolute", top: 14, bottom: -6, width: 2, backgroundColor: c.line }} /> : null}

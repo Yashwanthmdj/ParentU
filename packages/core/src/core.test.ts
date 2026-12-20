@@ -24,6 +24,13 @@ describe("money", () => {
     expect(c.toCsv(["a"], [["=SUM(A1)"], ['say "hi", ok'], [null]])).toBe('a\r\n\'=SUM(A1)\r\n"say ""hi"", ok"\r\n');
   });
 });
+describe("clock labels", () => {
+  it("writes the same wall time in every language, whatever the device's zone", () => {
+    expect(c.clockLabel("17:05", "en")).toMatch(/^5:05\spm$/i);
+    expect(c.clockLabel("00:00", "en")).toMatch(/^12:00\sam$/i);
+    for (const l of ["hi", "te"]) expect(c.clockLabel("17:05", l)).toContain("5:05");
+  });
+});
 describe("time zones (32)", () => {
   it("keeps clock time across US daylight saving, and India has none", () => {
     const o = c.expand([ev({ recurrence: { freq: "weekly" } })], "2026-03-01", "2026-03-15");

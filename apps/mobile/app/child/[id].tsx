@@ -1,4 +1,4 @@
-import { addDays, ageOn, formatDate, formatMoney, todayIn, type Scope } from "@parentos/core";
+import { addDays, ageOn, clockLabel, formatDate, formatMoney, todayIn, type Scope } from "@parentos/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { FilePlus2, Phone, ShieldOff, Trash2 } from "lucide-react-native";
 import { useState } from "react";
@@ -112,7 +112,12 @@ function Overview({ k, edit, go }: { k: K; edit: boolean; go: (t: (typeof tabs)[
                 data={d.events.slice(0, 4)}
                 empty={t("cal.empty")}
                 render={(e, z) => (
-                  <Item key={e.key} last={z} title={e.event.title} detail={`${formatDate(e.date, l)}${e.event.all_day ? "" : ` · ${e.event.starts_local.slice(11, 16)}`}`} />
+                  <Item
+                    key={e.key}
+                    last={z}
+                    title={e.event.title}
+                    detail={`${formatDate(e.date, l)}${e.event.all_day ? "" : ` · ${clockLabel(e.event.starts_local.slice(11, 16), l)}`}`}
+                  />
                 )}
               />
             </Section>
@@ -221,9 +226,12 @@ function Records({ k, tab }: { k: K; tab: "documents" | "activities" | "expenses
           to: `/documents/${x.id}`,
         }))
       : tab === "activities"
-        ? (await client.calendar(f.family.id, today, addDays(today, 60), k.id))
-            .slice(0, 40)
-            .map((x) => ({ id: x.key, title: x.event.title, detail: `${d(x.date)}${x.event.all_day ? "" : ` · ${x.event.starts_local.slice(11, 16)}`}`, to: "/calendar" }))
+        ? (await client.calendar(f.family.id, today, addDays(today, 60), k.id)).slice(0, 40).map((x) => ({
+            id: x.key,
+            title: x.event.title,
+            detail: `${d(x.date)}${x.event.all_day ? "" : ` · ${clockLabel(x.event.starts_local.slice(11, 16), l)}`}`,
+            to: "/calendar",
+          }))
         : tab === "expenses"
           ? (await client.rows("expenses", { child_id: k.id }, { order: "due_on", desc: true, limit: 50 })).map((x) => ({
               id: x.id,

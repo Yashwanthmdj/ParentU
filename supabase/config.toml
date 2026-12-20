@@ -1,0 +1,30 @@
+# Settings for a hosted Supabase project and the Docker-based Supabase CLI.
+# The default local setup (pnpm db:start) does not read this file.
+project_id = "parentos"
+
+[db]
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["parentos://**", "http://localhost:8081/**"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_anonymous_sign_ins = true # child devices sign in with a one-time code, not an email
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# These check their own signature or shared secret, so the gateway must not demand a user token.
+[functions.billing-webhook]
+verify_jwt = false
+[functions.jobs]
+verify_jwt = false

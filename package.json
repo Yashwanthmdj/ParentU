@@ -22,12 +22,16 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "sh scripts/typecheck.sh",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
-    "build": "turbo run build",
-    "verify": "node scripts/verify.mjs"
+    "build": "sh scripts/build-all.sh",
+    "verify": "node scripts/verify.mjs",
+    "check:keys": "node scripts/check-keys.mjs",
+    "check:env": "node scripts/check-env.mjs",
+    "check:size": "node scripts/check-size.mjs",
+    "gen:types": "node scripts/gen-types.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

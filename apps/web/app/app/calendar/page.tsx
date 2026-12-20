@@ -1,5 +1,5 @@
 "use client";
-import { addDays, addMonths, formatDate, toIcs, weekday, type Recurrence } from "@parentos/core";
+import { addDays, addMonths, clockLabel, formatDate, toIcs, weekday, type Recurrence } from "@parentos/core";
 import { avatar } from "@parentos/design-tokens";
 import type { CalendarEvent } from "@parentos/api-client";
 import { ChevronLeft, ChevronRight, Download, Plus } from "lucide-react";
@@ -98,7 +98,7 @@ export default function Calendar() {
                               className="truncate rounded-md px-2 py-1 text-left text-sm font-medium"
                               title={o.event.title}
                             >
-                              {o.event.all_day ? "" : `${o.event.starts_local.slice(11, 16)} `}
+                              {o.event.all_day ? "" : `${clockLabel(o.event.starts_local.slice(11, 16), l)} `}
                               {o.event.title}
                             </button>
                           );
@@ -156,7 +156,7 @@ export default function Calendar() {
           <>
             <p>
               {formatDate(seen.date, l, { weekday: "long", day: "numeric", month: "long" })}
-              {seen.e.all_day ? "" : `, ${seen.e.starts_local.slice(11, 16)}`}
+              {seen.e.all_day ? "" : `, ${clockLabel(seen.e.starts_local.slice(11, 16), l)}`}
             </p>
             <p className="text-muted">{[kid(seen.e.child_id)?.name ?? t("field.whole_family"), t(`cal.kind_${seen.e.kind}`), seen.e.location].filter(Boolean).join(" · ")}</p>
             {seen.e.notes ? <p>{seen.e.notes}</p> : null}

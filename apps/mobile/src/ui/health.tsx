@@ -166,15 +166,13 @@ export function Health({ child, edit }: { child: Row<"children">; edit: boolean 
             ]}
             onSubmit={(v) =>
               save(async () => {
-                const { error } = await client.db
-                  .from("health_profiles")
-                  .upsert({
-                    ...base,
-                    blood_group: (v.blood || null) as "A+" | null,
-                    allergies: split(v.allergies),
-                    conditions: v.conditions || null,
-                    emergency_notes: v.notes || null,
-                  });
+                const { error } = await client.db.from("health_profiles").upsert({
+                  ...base,
+                  blood_group: (v.blood || null) as "A+" | null,
+                  allergies: split(v.allergies),
+                  conditions: v.conditions || null,
+                  emergency_notes: v.notes || null,
+                });
                 if (error) throw error;
               })
             }

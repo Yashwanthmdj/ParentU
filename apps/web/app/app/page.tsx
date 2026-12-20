@@ -1,5 +1,5 @@
 "use client";
-import { dayPart, formatDate, formatMoney, formatTime, timeIn } from "@parentos/core";
+import { clockLabel, dayPart, formatDate, formatMoney, formatTime, timeIn } from "@parentos/core";
 import { avatar } from "@parentos/design-tokens";
 import Link from "next/link";
 import { Badge, Btn, Face, Load, Panel, Rows, Two } from "@/components/kit";
@@ -40,10 +40,10 @@ export default function Overview() {
                       {h.schedule.map((s, i) => {
                         const [bg, fg] = avatar(kid(s.child)?.avatar_color);
                         return (
-                          <li key={s.key} className={`grid grid-cols-[3.5rem_1.5rem_1fr] gap-2 ${s.time && s.time < now ? "opacity-60" : ""}`}>
-                            <span className="tnum text-sm font-semibold leading-6 text-muted">{s.time ?? t("cal.all_day")}</span>
+                          <li key={s.key} className="grid grid-cols-[4.25rem_1.5rem_1fr] gap-2">
+                            <span className="tnum text-sm font-semibold leading-6 text-muted">{s.time ? clockLabel(s.time, l) : t("cal.all_day")}</span>
                             <span className="relative flex justify-center">
-                              <span className="z-10 mt-1.5 size-3.5 rounded-full border-[3px]" style={{ background: fg, borderColor: bg }} />
+                              <span className="z-10 mt-1.5 size-3.5 rounded-full border-[3px]" style={{ background: s.time && s.time < now ? bg : fg, borderColor: bg }} />
                               {i < h.schedule.length - 1 ? <span className="absolute bottom-0 top-3 w-0.5 bg-line" /> : null}
                             </span>
                             <div className="pb-5">

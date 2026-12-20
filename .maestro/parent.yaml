@@ -1,0 +1,19 @@
+# Phone check for a parent. Run against a development build with the seeded local data:
+#   maestro test .maestro/parent.yaml
+appId: app.parentos.mobile
+---
+- launchApp: { clearState: true }
+- tapOn: "I already have an account"
+- tapOn: "Email"
+- inputText: "ananya@example.test"
+- tapOn: "Password"
+- inputText: "parentos-demo"
+- tapOn: "Sign in"
+- extendedWaitUntil: { visible: "Good .*Ananya", timeout: 15000 }
+- tapOn: "Map"
+- assertNotVisible: "Something went wrong"
+- tapOn: "Messages"
+- tapOn: "More"
+- tapOn: "Emergency"
+- assertVisible: "Hold for 2 seconds to alert your family"
+- tapOn: "Practice mode" # practice mode only: this flow never raises a real alert

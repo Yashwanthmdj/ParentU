@@ -10,7 +10,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [["list"], ["json", { outputFile: "test-results/e2e.json" }]],
   use: {
-    channel: process.env.CI ? undefined : "chrome",
+    channel: "chrome",
     locale: "en-IN",
     timezoneId: "Asia/Kolkata",
     actionTimeout: 10_000,

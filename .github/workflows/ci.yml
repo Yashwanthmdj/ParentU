@@ -1,0 +1,31 @@
+name: CI
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+env: { COREPACK_ENABLE_DOWNLOAD_PROMPT: "0" }
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: 2.9.8 }
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - name: PostgreSQL 17
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-17
+      - run: pnpm db:start
+      - run: pnpm doctor
+      - run: pnpm verify
+        env: { CI: "true" }
+      - run: pnpm audit --prod --audit-level high
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: results, path: "test-results\n.local/logs" }

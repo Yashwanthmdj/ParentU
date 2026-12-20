@@ -36,5 +36,7 @@ export const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.is
 export const formatDate = (date: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) =>
   new Intl.DateTimeFormat(`${locale}-IN`, { ...opts, timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 export const formatTime = (at: Date, tz: string, locale: string) => new Intl.DateTimeFormat(`${locale}-IN`, { hour: "numeric", minute: "2-digit", timeZone: tz }).format(at);
+/** Wall-clock "17:00" shown the way the reader's language writes times. */
+export const clockLabel = (hhmm: string, locale: string) => formatTime(new Date(`1970-01-01T${hhmm}:00Z`), "UTC", locale);
 export const ageOn = (dob: string, today: string) => Number(today.slice(0, 4)) - Number(dob.slice(0, 4)) - (today.slice(5) < dob.slice(5) ? 1 : 0);
 export const dayPart = (hour: number) => (hour < 5 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening");

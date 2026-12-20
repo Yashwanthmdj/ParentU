@@ -1,4 +1,4 @@
-import { addDays, clock, formatDate, todayIn, toIcs, type Recurrence } from "@parentos/core";
+import { addDays, clock, clockLabel, formatDate, todayIn, toIcs, type Recurrence } from "@parentos/core";
 import { avatar } from "@parentos/design-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Download, Plus } from "lucide-react-native";
@@ -55,7 +55,7 @@ export default function Calendar() {
             title={o.event.title}
             detail={[
               from2 === to2 ? null : formatDate(o.date, l),
-              o.event.all_day ? t("cal.all_day") : o.event.starts_local.slice(11, 16),
+              o.event.all_day ? t("cal.all_day") : clockLabel(o.event.starts_local.slice(11, 16), l),
               kid(o.event.child_id)?.name,
               o.event.location,
             ]
