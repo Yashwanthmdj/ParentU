@@ -71,7 +71,7 @@ export function PublicForm({ kind }: { kind: "waitlist" | "contact" }) {
       </div>
       {state === "failed" || state === "slow" ? (
         <p role="alert" className="rounded-xl bg-danger-soft p-4 text-danger">
-          {state === "slow" ? "Too many tries. Please wait a while and try again." : "That didn't go through. Check your connection and try again."}
+          {state === "slow" ? "Too many tries. Please wait a while and try again." : "That didn't go through, and nothing was saved. Please try again in a little while."}
         </p>
       ) : null}
       <button disabled={state === "busy"} className={`${button.solid} justify-self-start disabled:opacity-60`}>
