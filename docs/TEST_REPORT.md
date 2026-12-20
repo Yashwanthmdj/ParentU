@@ -2,21 +2,21 @@
 
 20 December 2026, on one Mac, against the local backend with fictional families. Run it again with `pnpm verify`.
 
-| Check                                                                  | Result                                                                                           |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Format, lint, types, translation keys                                  | PASS                                                                                             |
-| Unit tests                                                             | PASS, 39                                                                                         |
-| Integration and security tests                                         | PASS, 52                                                                                         |
-| Browser tests on production builds                                     | PASS, 40                                                                                         |
-| Production builds: website, staff console, phone app's web version     | PASS                                                                                             |
-| Download sizes                                                         | PASS                                                                                             |
-| Clean copy: install, backend, seed, unit and integration tests, builds | PASS (before the last layout fixes)                                                              |
-| Reads with 20,000 families and 909,000 expenses                        | PASS, slowest p95 3 ms. One person at a time, on this Mac; **not** a test of many people at once |
-| iPhone and Android builds, Maestro phone flow                          | BLOCKED: no Xcode, Android SDK or device                                                         |
-| Hosted Supabase                                                        | BLOCKED: no project                                                                              |
-| Real push, AI, payments, email                                         | BLOCKED: no accounts                                                                             |
-| CI workflow                                                            | NOT RUN: nothing has been pushed                                                                 |
-| Screen reader used by a person; outside security review                | NOT RUN                                                                                          |
+| Check                                                                      | Result                                                                                           |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Format, lint, types, translation keys                                      | PASS                                                                                             |
+| Unit tests                                                                 | PASS, 39                                                                                         |
+| Integration and security tests                                             | PASS, 52                                                                                         |
+| Browser tests on production builds                                         | PASS, 40                                                                                         |
+| Production builds: website, staff console, phone app's web version         | PASS                                                                                             |
+| Download sizes                                                             | PASS                                                                                             |
+| Clean copy of the final code: install, backend, seed and every check above | PASS. The type check first failed on a test file, was fixed and passed on a re-run               |
+| Reads with 20,000 families and 909,000 expenses                            | PASS, slowest p95 3 ms. One person at a time, on this Mac; **not** a test of many people at once |
+| iPhone and Android builds, Maestro phone flow                              | BLOCKED: no Xcode, Android SDK or device                                                         |
+| Hosted Supabase                                                            | BLOCKED: no project                                                                              |
+| Real push, AI, payments, email                                             | BLOCKED: no accounts                                                                             |
+| CI workflow                                                                | NOT RUN: nothing has been pushed                                                                 |
+| Screen reader used by a person; outside security review                    | NOT RUN                                                                                          |
 
 ## The 45 scenarios
 

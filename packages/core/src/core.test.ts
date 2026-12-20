@@ -10,6 +10,8 @@ const ev = (o: Partial<c.EventLike>): c.EventLike => ({
   ...o,
 });
 
+/** The package itself must not depend on Node, so only this test knows about the one call it needs. */
+declare const process: { cpuUsage(since?: object): { user: number } };
 describe("money", () => {
   it("parses without floating point", () => {
     expect(["1,00,000.50", "₹ 99", "0.1", "19.99", "1.234", "-5", "0", "abc"].map(c.parseMoney)).toEqual([10000050, 9900, 10, 1999, null, null, null, null]);
