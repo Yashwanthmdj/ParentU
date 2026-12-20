@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "turbo run dev --parallel",
     "dev:mobile": "pnpm --filter @parentos/mobile dev",
+    "phone": "node scripts/phone.mjs",
     "dev:web": "pnpm --filter @parentos/web dev",
     "dev:admin": "pnpm --filter @parentos/admin dev",
     "db:start": "node scripts/stack/stack.mjs start",

@@ -33,6 +33,16 @@ pnpm dev
 
 Sign in as `ananya@example.test`, `vikram@`, `lakshmi@` (a grandparent with limited access), `newparent@` or `admin@example.test`. The password is `parentos-demo`. Everyone is fictional, and these accounts exist only in the local database.
 
+## On a phone
+
+With the phone on the same Wi-Fi as this computer:
+
+```bash
+pnpm phone
+```
+
+Open the `https://…:8443` address it prints in the phone's browser and accept the certificate warning. Run it again after changing code. This is the app's web version, so background location, push and face unlock can't be tested this way.
+
 ## If something is wrong
 
 Run `pnpm run doctor` first. It checks each requirement and says how to fix it.

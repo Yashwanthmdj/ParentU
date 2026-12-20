@@ -53,7 +53,7 @@ test("a second parent joins from an invitation link, with only what was chosen (
   await button(page, "Continue").click();
   const link = new URL((await page.getByText(/token=/).textContent())!),
     ravi = await user("Ravi"),
-    c = await browser.newContext({ baseURL: "http://localhost:4081", viewport: { width: 390, height: 844 } }),
+    c = await browser.newContext({ ...test.info().project.use }),
     p = await c.newPage();
   await p.goto("/sign");
   await p.getByLabel("Email", { exact: true }).fill(ravi.email);

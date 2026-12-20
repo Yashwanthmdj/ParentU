@@ -251,7 +251,7 @@ test("a child's device links with a code, checks in, and stays inside child mode
   await page.goto(`/child/${f.child}?tab=permissions`);
   await button(page, "Connect a device").click();
   const code = (await page.getByText(/^[A-Z2-9]{8}$/).textContent())!,
-    c = await browser.newContext({ baseURL: "http://localhost:4081", viewport: { width: 390, height: 844 } }),
+    c = await browser.newContext({ ...test.info().project.use }),
     k = await c.newPage();
   await k.goto("/link-device");
   await k.getByLabel("Code").fill("ABCDEFGH");
