@@ -1,11 +1,11 @@
 // Everything that must pass before a release, with a plain table at the end. Needs `pnpm db:start`.
 import { spawn } from "node:child_process";
+import { stripVTControlCharacters } from "node:util";
 const results = [];
 /** On GitHub, puts the reason on the run's public page, because the full log needs a sign-in. Keeps only failure lines, without colours or tokens. */
 const explain = (name, out) => {
   if (!process.env.GITHUB_ACTIONS) return;
-  const lines = out
-      .replace(/\x1b\[[0-9;]*m/g, "")
+  const lines = stripVTControlCharacters(out)
       .replace(/eyJ[\w-]+(\.[\w-]+)*/g, "[token]")
       .split("\n"),
     telling = lines.filter((l) => /✘|^\s*(FAIL|×)\s|\berror\b|Error:|^\s*(Locator|Expected|Received):|^\s+[+-] |\d+ (passed|failed)|not found/i.test(l)),
