@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "family-app", "runtimeExecutable": "node_modules/.bin/expo", "runtimeArgs": ["start", "apps/mobile", "--port", "8081"], "port": 8081 },
+    { "name": "website", "runtimeExecutable": "node_modules/.bin/next", "runtimeArgs": ["dev", "apps/web", "-p", "3000"], "port": 3000 },
+    { "name": "staff-console", "runtimeExecutable": "node_modules/.bin/next", "runtimeArgs": ["dev", "apps/admin", "-p", "3001"], "port": 3001 }
+  ]
+}
