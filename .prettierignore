@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+.local
+.next
+dist
+packages/api-client/src/database.ts
+*.sql

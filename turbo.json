@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalEnv": ["NEXT_PUBLIC_*", "EXPO_PUBLIC_*"],
+  "tasks": {
+    "dev": { "cache": false, "persistent": true },
+    "typecheck": {},
+    "build": { "outputs": [".next/**", "!.next/cache/**", "dist/**"] }
+  }
+}
