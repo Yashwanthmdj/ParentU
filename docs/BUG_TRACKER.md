@@ -19,6 +19,7 @@
 | A long button squeezed its row to one word per line at 320 px          | The button now moves to the next line                                                                                                                                                        | Screen-width tests, looked at by eye                                                                       |
 | Build script hid failures when the folder name had a space             | Quoted, and it now fails loudly                                                                                                                                                              | `pnpm verify`                                                                                              |
 | Blank app after access was removed, once in many runs                  | A screen arriving late could read the emptied family list before the gate reacted (`no_family`, recorded in a trace). Screens now get only what the gate approved. Nothing private was shown | Removed-member test. The old crash could not be forced in 72 runs, so this rests on the trace and the code |
+| The map crashed when opened from Home (found on a real Android phone)  | Home and Map saved different data under one name. They now use separate names                                                                                                                | Tapping-between-tabs browser test, which failed before the fix                                             |
 
 ## Open
 
@@ -29,4 +30,4 @@
 | Low        | The website's sign-in page is English only                                                                                                         |
 | Low        | On phones, exports are shared as text rather than a file                                                                                           |
 | Low        | 42% of Hindi and Telugu text falls back to English                                                                                                 |
-| Unverified | Expo Go: bundles build, compile and connect over Wi-Fi, but the app has not been run on a real phone                                               |
+| Unverified | Expo Go runs on a real Android phone, where a map crash was found and fixed. Not tried on an iPhone                                                |

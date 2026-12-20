@@ -61,6 +61,7 @@ const keep = new Set(["profile", "families", "home", "contacts", "kid"]);
 queries.getQueryCache().subscribe((e) => {
   if (e.type === "updated" && e.action.type === "success" && keep.has(String(e.query.queryKey[0]))) void writeStore(`q:${JSON.stringify(e.query.queryKey)}`, e.query.state.data);
 });
+/** A key must always hold the same shape: two screens that load different data need different keys. The first part is what `refresh` matches. */
 export function useData<V>(k: readonly unknown[], fn: () => Promise<V>, o: { enabled?: boolean; every?: number } = {}): UseQueryResult<V> {
   const qc = useQueryClient(),
     id = JSON.stringify(k);

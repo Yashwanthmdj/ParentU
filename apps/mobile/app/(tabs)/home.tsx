@@ -37,7 +37,7 @@ export default function HomeScreen() {
     tz = f.family.timezone;
   const q = useData(["home", f.family.id], () => client.home(f), { every: 60_000 }),
     notes = useData(["notifications"], () => client.notifications()),
-    loc = useData(["locations", f.family.id], () => client.rows("latest_locations", { family_id: f.family.id })),
+    loc = useData(["locations", f.family.id, "latest"], () => client.rows("latest_locations", { family_id: f.family.id })),
     [arrange, setArrange] = useState(false),
     [pick, setPick] = useState(false);
   const layout = Array.isArray(p?.dashboard_layout) ? (p.dashboard_layout as string[]) : all,

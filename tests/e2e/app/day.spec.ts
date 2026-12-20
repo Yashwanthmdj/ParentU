@@ -266,3 +266,27 @@ test("a child's device links with a code, checks in, and stays inside child mode
     await k.waitForURL("**/kid");
   }
 });
+test("moving between tabs by tapping keeps every screen working, with the data the last one loaded", async ({ page }) => {
+  const f = await family();
+  await enter(page, f.owner);
+  await see(page, "Mira");
+  // Opening a screen by its address starts afresh, and so never notices two screens saving different data under one name.
+  for (const [tab, shows] of [
+    ["Map", "Saved places"],
+    ["Home", "Mira"],
+    ["Map", "Saved places"],
+    ["Family", "Mira"],
+    ["Home", "Mira"],
+    ["Messages", "Messages"],
+    ["More", "Documents"],
+    ["Map", "Saved places"],
+  ] as const) {
+    await page
+      .getByRole("tab", { name: tab })
+      .or(page.getByRole("link", { name: tab }))
+      .filter({ visible: true })
+      .first()
+      .click();
+    await see(page, shows);
+  }
+});
