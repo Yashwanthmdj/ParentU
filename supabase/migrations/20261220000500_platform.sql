@@ -45,7 +45,7 @@ grant select on public.platform_admins, public.announcements, public.support_tic
 grant insert (subject, body) on public.support_tickets to authenticated;
 
 -- Administrators must have completed multi-factor authentication in this session (aal2).
-create function app.require_admin(variadic roles text[]) returns void language plpgsql stable security definer set search_path = '' as $$
+create function app.require_admin(variadic roles text[] default '{}') returns void language plpgsql stable security definer set search_path = '' as $$
 begin
   if coalesce(auth.jwt()->>'aal', 'aal1') <> 'aal2' then raise exception 'mfa_required' using errcode = '42501'; end if;
   if not exists (select 1 from public.platform_admins where user_id = auth.uid() and (role = 'super' or role = any(roles))) then raise exception 'not_allowed' using errcode = '42501'; end if;

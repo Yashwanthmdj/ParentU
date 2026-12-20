@@ -18,6 +18,7 @@ export function compareExams(previous: ExamLike, current: ExamLike): Change[] {
 export function subjectHistory(exams: ExamLike[], subject: string) {
   return [...exams].sort((a, b) => a.held_on.localeCompare(b.held_on)).flatMap((e) => { const r = e.results.find((x) => x.subject.toLowerCase() === subject.toLowerCase()); const p = r && percent(r); return r && p != null ? [{ exam: e.name, held_on: e.held_on, percent: p, grade: r.grade }] : []; });
 }
+export interface Support { subject: string; reason: "below_goal" | "dropped"; percent: number; goal: number | null }
 /** Improvement first. A subject needs support only on evidence: below its own goal, or down 10 points or more. */
 export function insights(exams: ExamLike[], goals: Record<string, number | null> = {}) {
   const s = [...exams].sort((a, b) => a.held_on.localeCompare(b.held_on)), current = s.at(-1), previous = s.at(-2);
@@ -25,11 +26,11 @@ export function insights(exams: ExamLike[], goals: Record<string, number | null>
   const target = new Map(Object.entries(goals).map(([k, v]) => [k.toLowerCase(), v]));
   return {
     improved: changes.filter((c) => c.delta >= 5).sort((a, b) => b.delta - a.delta),
-    support: (current?.results ?? []).flatMap((r) => {
+    support: (current?.results ?? []).flatMap((r): Support[] => {
       const p = percent(r), goal = target.get(r.subject.toLowerCase()) ?? null, c = changes.find((x) => x.subject === r.subject);
       if (p === null) return [];
-      if (goal !== null && p < goal) return [{ subject: r.subject, reason: "below_goal" as const, percent: p, goal }];
-      return c && c.delta <= -10 ? [{ subject: r.subject, reason: "dropped" as const, percent: p, goal }] : [];
+      if (goal !== null && p < goal) return [{ subject: r.subject, reason: "below_goal", percent: p, goal }];
+      return c && c.delta <= -10 ? [{ subject: r.subject, reason: "dropped", percent: p, goal }] : [];
     }),
   };
 }

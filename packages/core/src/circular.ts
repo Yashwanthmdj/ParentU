@@ -63,7 +63,7 @@ export function parseCircular(source: string, today: string, opts: { country?: s
   for (const m of text.matchAll(/\b(?:bring|carry|send|pack)\b(?:\s+(?:along|with them|the following|their))*\s*:?\s+([^.\n!]+(?:\n\s*(?:[-•*]|\d+[.)])[^\n]+)*)/gi)) {
     const list = m[1]!.replace(/\b(?:and\s+)?(?:submit|pay|deposit|on or before|by|to school|tomorrow|for the|for their|for a|on\s+\w+day)\b[\s\S]*$/i, "");
     for (const bit of list.split(/,|\band\b|&|\n/i)) {
-      const c = clean(bit.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "")); if (!c || /(?:₹|\brs\b|rupees|\$)/i.test(c)) continue;
+      const c = clean(bit.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "")); if (!c || /(?:₹|\brs\b|rupees|\$|@|https?:|www\.|\bpasswords?\b|\botp\b|\bpin\b)/i.test(c)) continue; // money, links and secrets are never things to pack
       const q = /^(\d{1,2}|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(.+)$/i.exec(c);
       const label = cap(clean((q?.[2] ?? c).replace(/^(?:the|their|your|some|of)\s+/i, ""))); if (label.length < 2 || label.length > 80) continue;
       if (!items.some((i) => i.label.toLowerCase() === label.toLowerCase())) items.push({ label, quantity: q ? Math.max(1, words[q[1]!.toLowerCase()] ?? Number(q[1])) : 1 });

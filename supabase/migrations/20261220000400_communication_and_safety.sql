@@ -268,6 +268,7 @@ create table public.geofence_events (
   id uuid primary key default gen_random_uuid(), family_id uuid not null, member_id uuid not null, place_id uuid not null, kind text not null check (kind in ('arrived','left')), occurred_at timestamptz not null, created_at timestamptz not null default now(),
   foreign key (member_id, family_id) references public.family_members(id, family_id) on delete cascade, foreign key (place_id, family_id) references public.saved_places(id, family_id) on delete cascade);
 create index on public.geofence_events(family_id, occurred_at desc);
+create index on public.geofence_events(member_id, place_id, occurred_at desc);
 
 -- Viewing needs a live share and, for a child, the location scope, current guardian consent and a cleared region.
 create function app.can_locate(target uuid, viewer uuid) returns boolean language sql stable security definer set search_path = '' as $$
@@ -340,7 +341,9 @@ begin
       elsif st.inside = now_inside then continue;
       else
         update app.geofence_states g set inside = now_inside, changed_at = at where g.member_id = m.id and g.place_id = pl.id;
-        if st.changed_at > at - interval '3 minutes' then continue; end if;   -- flapping at the edge
+        -- Repeats of the same event are dropped. A first real arrival never is, however soon after sharing began.
+        if exists (select 1 from public.geofence_events ge where ge.member_id = m.id and ge.place_id = pl.id and ge.occurred_at > at - interval '10 minutes'
+          and ge.kind = case when now_inside then 'arrived' else 'left' end) then continue; end if;
       end if;
       insert into public.geofence_events(family_id, member_id, place_id, kind, occurred_at) values (m.family_id, m.id, pl.id, case when now_inside then 'arrived' else 'left' end, at);
       for v in select fm.user_id from public.location_shares s join public.family_members fm on fm.id = s.viewer_id where s.member_id = m.id and s.revoked_at is null and app.can_locate(m.id, s.viewer_id) loop

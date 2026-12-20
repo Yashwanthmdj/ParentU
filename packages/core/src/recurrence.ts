@@ -1,4 +1,4 @@
-import { addDays, addMonths, daysBetween, weekday, zonedToUtc } from "./dates.ts";
+import { addDays, addMonths, weekday, zonedToUtc } from "./dates.ts";
 
 export interface Recurrence { freq: "daily" | "weekly" | "monthly" | "yearly"; interval?: number; weekdays?: number[]; until?: string; count?: number }
 export interface EventLike { id: string; starts_local: string; duration_min: number; all_day: boolean; timezone: string; recurrence: Recurrence | null; cancelled_at?: string | null }
@@ -26,15 +26,16 @@ export function expand<E extends EventLike>(events: E[], from: string, to: strin
   for (const event of events) {
     if (event.cancelled_at) continue;
     const first = event.starts_local.slice(0, 10), clock = event.starts_local.slice(11, 16) || "00:00", r = event.recurrence;
-    const span = Math.ceil(event.duration_min / 1440);
+    // How many further calendar days the event runs into: 0 for anything that ends on the day it starts.
+    const startMin = Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3));
+    const span = event.all_day ? Math.max(0, Math.ceil(event.duration_min / 1440) - 1) : Math.max(0, Math.floor((startMin + event.duration_min - 1) / 1440));
     let n = 0, guard = 0;
     for (const date of dates(first, r)) {
       if (date > to || (r?.until && date > r.until) || (r?.count && n >= r.count) || guard++ > 20_000) break;
       n++;
       if (addDays(date, span) < from || skip.has(`${event.id}:${date}`)) continue;
       const start = zonedToUtc(`${date}T${event.all_day ? "00:00" : clock}`, event.timezone);
-      const end = event.all_day ? zonedToUtc(`${addDays(date, Math.max(1, span))}T00:00`, event.timezone) : new Date(start.getTime() + event.duration_min * 60_000);
-      if (!event.all_day && span > 0 && date < from && daysBetween(date, from) > span) continue;
+      const end = event.all_day ? zonedToUtc(`${addDays(date, span + 1)}T00:00`, event.timezone) : new Date(start.getTime() + event.duration_min * 60_000);
       out.push({ event, date, start, end, key: `${event.id}:${date}` });
     }
   }
