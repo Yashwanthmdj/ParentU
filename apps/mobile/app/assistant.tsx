@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { SendHorizontal, Sparkles } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
-import { act, client, useApp, useData, useFamily, useKids, useProfile, useT } from "@/lib/core";
+import { act, client, useApp, useData, useFamily, useKids, useMe, useT } from "@/lib/core";
 import { Button, Card, Chips, Empty, Field, IconButton, Item, Load, Screen, Txt } from "@/ui";
 /** Questions are answered from records the person may already read. The history is theirs and can be erased. */
 export default function Assistant() {
@@ -11,7 +11,7 @@ export default function Assistant() {
     r = useRouter(),
     f = useFamily(),
     kids = useKids(),
-    uid = useProfile().data!.user_id,
+    uid = useMe().user_id,
     l = useApp((s) => s.locale),
     [who, setWho] = useState("all"),
     [text, setText] = useState("");

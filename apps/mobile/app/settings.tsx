@@ -4,7 +4,7 @@ import Constants from "expo-constants";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Platform, View } from "react-native";
-import { act, client, db, useApp, useData, useFamily, useProfile, useT } from "@/lib/core";
+import { act, client, db, useApp, useData, useFamily, useMe, useT } from "@/lib/core";
 import { enablePush, saveText } from "@/lib/device";
 import { hasLock, setLock } from "@/lib/lock";
 import { stopUpdates } from "@/lib/location";
@@ -27,7 +27,7 @@ export default function Settings() {
   const go = useLocalSearchParams<{ go?: string }>().go,
     t = useT(),
     f = useFamily(),
-    p = useProfile().data!,
+    p = useMe(),
     l = useApp((s) => s.locale),
     say = useApp((s) => s.say),
     [sheet, setSheet] = useState<"quiet" | "pin" | "support" | "delete" | "name" | null>(null),

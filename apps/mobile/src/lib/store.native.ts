@@ -13,12 +13,17 @@ async function open() {
   }
   const db = await SQLite.openDatabaseAsync("cache.db");
   await db.execAsync(`pragma key = "x'${key}'"`);
+  // Expo Go's database has no encryption and ignores the key without saying so. Keep no offline copy rather than a readable one.
+  if (!(await db.getFirstAsync("pragma cipher_version"))) {
+    await db.closeAsync();
+    throw new Error("no_encryption");
+  }
   await db.execAsync("create table if not exists kv (k text primary key, v text not null)");
   return db;
 }
 const db = () =>
-  (opening ??= open().catch((e) => {
-    opening = null;
+  (opening ??= open().catch((e: Error) => {
+    if (e.message !== "no_encryption") opening = null; // trying again can't add encryption
     throw e;
   }));
 export async function readStore<T>(key: string): Promise<T | null> {

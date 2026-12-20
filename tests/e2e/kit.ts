@@ -26,10 +26,14 @@ export async function enter(page: Page, u: User, surface: "app" | "web" = "app")
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(surface === "app" ? "**/home" : "**/app");
 }
-export async function second(browser: Browser, u: User, surface: "app" | "web" = "app", options = {}) {
-  const c = await browser.newContext({ ...base.info().project.use, ...options }),
-    p = await c.newPage();
+/** Another person's device. It closes with the test, so it can't show up in a later test's recording. */
+export async function device(browser: Browser, options = {}) {
+  const c = await browser.newContext({ ...base.info().project.use, ...options });
   extra.push(c);
+  return c.newPage();
+}
+export async function second(browser: Browser, u: User, surface: "app" | "web" = "app", options = {}) {
+  const p = await device(browser, options);
   await enter(p, u, surface);
   return p;
 }

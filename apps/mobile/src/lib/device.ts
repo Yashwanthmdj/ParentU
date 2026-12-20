@@ -1,9 +1,9 @@
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import * as Haptics from "expo-haptics";
-import * as Notifications from "expo-notifications";
 import { Linking, Platform, Share } from "react-native";
 import { client } from "./core";
+import { notifications } from "./notifications";
 export const uuid = () => Crypto.randomUUID();
 export const tap = () => {
   if (Platform.OS !== "web") void Haptics.selectionAsync();
@@ -35,13 +35,13 @@ export async function copy(text: string) {
 }
 export async function enablePush(): Promise<boolean> {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
-  if (Platform.OS === "web" || !projectId) return false;
+  if (!notifications || !projectId) return false;
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", { name: "ParentOS", importance: Notifications.AndroidImportance.DEFAULT });
-    await Notifications.setNotificationChannelAsync("safety", { name: "Safety", importance: Notifications.AndroidImportance.MAX });
+    await notifications.setNotificationChannelAsync("default", { name: "ParentOS", importance: notifications.AndroidImportance.DEFAULT });
+    await notifications.setNotificationChannelAsync("safety", { name: "Safety", importance: notifications.AndroidImportance.MAX });
   }
-  if (!(await Notifications.requestPermissionsAsync()).granted) return false;
-  const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+  if (!(await notifications.requestPermissionsAsync()).granted) return false;
+  const { data } = await notifications.getExpoPushTokenAsync({ projectId });
   await client.db.rpc("register_push_token", { p_token: data, p_platform: Platform.OS as "ios" | "android" });
   return true;
 }

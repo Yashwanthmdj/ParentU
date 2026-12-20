@@ -1,4 +1,4 @@
-import { day, button, enter, expect, family, grant, join, must, second, see, sql, test, type Client } from "../kit.ts";
+import { device, day, button, enter, expect, family, grant, join, must, second, see, sql, test, type Client } from "../kit.ts";
 const all = (c: string) =>
   ["profile", "education", "health", "documents", "location", "expenses", "pickup", "memories", "calendar", "messages", "manage"].map((s) => grant(c, s, "edit"));
 const talk = (db: Client, f: string, m: string) => must(db.rpc("start_conversation", { p_family: f, p_members: [m] }));
@@ -251,8 +251,7 @@ test("a child's device links with a code, checks in, and stays inside child mode
   await page.goto(`/child/${f.child}?tab=permissions`);
   await button(page, "Connect a device").click();
   const code = (await page.getByText(/^[A-Z2-9]{8}$/).textContent())!,
-    c = await browser.newContext({ ...test.info().project.use }),
-    k = await c.newPage();
+    k = await device(browser);
   await k.goto("/link-device");
   await k.getByLabel("Code").fill("ABCDEFGH");
   await button(k, "Continue").click();

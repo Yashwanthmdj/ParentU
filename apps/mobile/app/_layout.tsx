@@ -1,14 +1,14 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack, usePathname, useRouter } from "expo-router";
-import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Lock } from "lucide-react-native";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AppState, Platform, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AppState, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { boot, queries, useApp, useFamilies, useLive, useProfile, useT } from "@/lib/core";
+import { boot, queries, Session, useApp, useFamilies, useLive, useProfile, useT } from "@/lib/core";
 import { refreshFix } from "@/lib/location";
+import { notifications } from "@/lib/notifications";
 import { sameLock } from "@/lib/lock";
 import { secure } from "@/lib/store";
 import { Button, Field, Problem, Screen, Skeleton, ThemeProvider, Toast, Txt, useTheme } from "@/ui";
@@ -59,8 +59,8 @@ function Gate({ children }: { children: ReactNode }) {
     return () => s.remove();
   }, [userId]);
   useEffect(() => {
-    if (Platform.OS === "web") return;
-    const s = Notifications.addNotificationResponseReceivedListener((n) => {
+    if (!notifications) return;
+    const s = notifications.addNotificationResponseReceivedListener((n) => {
       const l = n.notification.request.content.data?.link;
       if (typeof l === "string" && l.startsWith("/")) r.push(l as "/");
     });
@@ -92,9 +92,10 @@ function Gate({ children }: { children: ReactNode }) {
 function Guard({ name, children }: { name: string; children: ReactNode }) {
   const uid = useApp((s) => s.userId),
     p = useProfile().data,
-    f = useFamilies().data;
+    f = useFamilies().data,
+    session = useMemo(() => (p && f ? { profile: p, families: f } : null), [p, f]);
   if (name.startsWith("(auth)") || name === "index" || name === "join" || name === "+not-found") return children;
-  return uid && p && (name === "onboarding" ? f : f?.length) ? children : null;
+  return uid && session && (name === "onboarding" || session.families.length) ? <Session.Provider value={session}>{children}</Session.Provider> : null;
 }
 const Cover = ({ children }: { children: ReactNode }) => (
   <View style={{ position: "absolute", inset: 0 }}>

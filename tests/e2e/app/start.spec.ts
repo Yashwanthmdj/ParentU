@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { a11y, button, day, enter, expect, family, fits, grant, join, must, see, sql, test, user } from "../kit.ts";
+import { device, a11y, button, day, enter, expect, family, fits, grant, join, must, see, sql, test, user } from "../kit.ts";
 test("a new parent creates an account, a family and a child, then sees a calm empty home (1, 2, 3, 43)", async ({ page }) => {
   await page.goto("/");
   await button(page, "Create account").click();
@@ -53,8 +53,7 @@ test("a second parent joins from an invitation link, with only what was chosen (
   await button(page, "Continue").click();
   const link = new URL((await page.getByText(/token=/).textContent())!),
     ravi = await user("Ravi"),
-    c = await browser.newContext({ ...test.info().project.use }),
-    p = await c.newPage();
+    p = await device(browser);
   await p.goto("/sign");
   await p.getByLabel("Email", { exact: true }).fill(ravi.email);
   await p.getByLabel("Password", { exact: true }).fill(ravi.password);

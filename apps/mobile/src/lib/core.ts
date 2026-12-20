@@ -4,7 +4,7 @@ import { errorKey } from "@parentos/core";
 import { isLocale, translator, type Locale, type T } from "@parentos/i18n";
 import { onlineManager, QueryClient, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
-import { useEffect, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo } from "react";
 import { Platform } from "react-native";
 import { create } from "zustand";
 import { authStorage, clearStore, readStore, writeStore } from "./store";
@@ -157,11 +157,21 @@ export function useFamilies() {
   const u = useApp((s) => s.userId);
   return useData(["families", u], () => client.families(), { enabled: !!u, every: 60_000 }); // access can end at any moment, so never trust a saved copy for long
 }
+/**
+ * What the signed-in gate checked, handed down to the screens it lets through. Screens must not read these from the query cache themselves:
+ * when access ends, a screen could then redraw with the emptied list a moment before the gate takes it away, and crash the app.
+ */
+export const Session = createContext<{ profile: Row<"profiles">; families: FamilyContext[] } | null>(null);
+export function useMe(): Row<"profiles"> {
+  const s = useContext(Session);
+  if (!s) throw new Error("no_session");
+  return s.profile;
+}
 /** The family on screen. Only render under the signed-in gate, which guarantees one exists. */
 export function useFamily(): FamilyContext {
-  const q = useFamilies(),
+  const all = useContext(Session)?.families,
     id = useApp((s) => s.familyId),
-    x = q.data?.find((f) => f.family.id === id) ?? q.data?.[0];
+    x = all?.find((f) => f.family.id === id) ?? all?.[0];
   if (!x) throw new Error("no_family");
   return x;
 }

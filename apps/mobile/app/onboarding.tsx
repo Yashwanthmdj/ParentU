@@ -3,7 +3,7 @@ import { childSchema, fieldErrors } from "@parentos/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { act, client, refresh, useApp, useFamilies, useProfile, useT } from "@/lib/core";
+import { act, client, refresh, useApp, useFamilies, useMe, useT } from "@/lib/core";
 import { readStore } from "@/lib/store";
 import { Button, Card, Chips, Field, Item, Screen, Tick, Txt, useTheme } from "@/ui";
 const picks = ["schedule", "pending", "pickup", "messages", "documents"] as const;
@@ -12,7 +12,7 @@ export default function Onboarding() {
     r = useRouter(),
     { c } = useTheme(),
     { locale, set } = useApp(),
-    p = useProfile().data!,
+    p = useMe(),
     fam = useFamilies().data?.[0],
     [step, setStep] = useState(fam ? 1 : 0),
     [v, setV] = useState({ you: p?.display_name ?? "", name: "", country: "IN", child: "", dob: "" }),

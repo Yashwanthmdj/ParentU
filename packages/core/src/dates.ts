@@ -5,7 +5,9 @@ const parts = (at: Date, tz: string) => {
       .formatToParts(at)
       .map((x) => [x.type, x.value]),
   );
-  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}`, asUtc: Date.UTC(+p.year!, +p.month! - 1, +p.day!, +p.hour!, +p.minute!, +p.second!) };
+  // Some phone engines ignore hourCycle and answer "24" or "05 PM".
+  const h = p.dayPeriod ? (+p.hour! % 12) + (/^p/i.test(p.dayPeriod) ? 12 : 0) : +p.hour! % 24;
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${String(h).padStart(2, "0")}:${p.minute}`, asUtc: Date.UTC(+p.year!, +p.month! - 1, +p.day!, h, +p.minute!, +p.second!) };
 };
 export const todayIn = (tz: string, now = new Date()) => parts(now, tz).date;
 export const timeIn = (tz: string, at: Date) => parts(at, tz).time;

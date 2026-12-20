@@ -35,13 +35,21 @@ Sign in as `ananya@example.test`, `vikram@`, `lakshmi@` (a grandparent with limi
 
 ## On a phone
 
-With the phone on the same Wi-Fi as this computer:
+The phone must be on the same Wi-Fi as this computer.
+
+**Expo Go** runs the real native app. Install Expo Go from the App Store or Play Store, then run this and scan the code:
+
+```bash
+pnpm phone:go
+```
+
+Expo Go has no push, no background location, no Face ID prompt and no store purchases for this app, and it keeps no offline copy because its database can't be encrypted. Those need a development build.
+
+**The phone's browser** runs the web version. Open the `https://…:8443` address this prints and accept the certificate warning:
 
 ```bash
 pnpm phone
 ```
-
-Open the `https://…:8443` address it prints in the phone's browser and accept the certificate warning. Run it again after changing code. This is the app's web version, so background location, push and face unlock can't be tested this way.
 
 ## If something is wrong
 
