@@ -2,6 +2,7 @@
 import { contactSchema, fieldErrors, waitlistSchema } from "@parentos/core";
 import { en } from "@parentos/i18n";
 import { useState, type FormEvent } from "react";
+import { GetApp } from "@/components/get-app";
 import { button } from "@/components/site";
 const box = "mt-1.5 block min-h-12 w-full rounded-xl border border-control bg-card px-4 py-3 text-base aria-invalid:border-danger";
 export function PublicForm({ kind }: { kind: "waitlist" | "contact" }) {
@@ -19,9 +20,12 @@ export function PublicForm({ kind }: { kind: "waitlist" | "contact" }) {
   };
   if (state === "done")
     return (
-      <p role="status" className="rounded-2xl bg-accent p-6 text-lg text-on-accent">
-        {kind === "waitlist" ? "You're on the list. We'll email you once, when the apps are ready." : "Thank you. Your message has reached us, and we'll reply by email."}
-      </p>
+      <div className="grid max-w-lg gap-5">
+        <p role="status" className="rounded-2xl bg-accent p-6 text-lg text-on-accent">
+          {kind === "waitlist" ? "You're on the list. We'll email you once, when the apps are ready." : "Thank you. Your message has reached us, and we'll reply by email."}
+        </p>
+        {kind === "waitlist" ? <GetApp joined /> : null}
+      </div>
     );
   const f = (n: string, label: string, el: "input" | "textarea", type = "text") => {
     const p = { id: n, name: n, "aria-invalid": !!err[n], "aria-describedby": err[n] ? `${n}-e` : undefined, className: box };

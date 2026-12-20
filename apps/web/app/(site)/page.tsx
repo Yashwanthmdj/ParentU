@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { button, Phone } from "@/components/site";
+import { webOpen } from "@/lib/launch";
 const stops = [
   {
     time: "8:05",
@@ -45,8 +46,8 @@ export default function Home() {
             <Link href="/waitlist" className={button.solid}>
               Join the waitlist
             </Link>
-            <Link href="/login?mode=up" className={button.soft}>
-              Use it on the web
+            <Link href={webOpen ? "/login?mode=up" : "/features"} className={button.soft}>
+              {webOpen ? "Use it on the web" : "See what it does"}
             </Link>
           </div>
         </div>

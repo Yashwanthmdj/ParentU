@@ -1,3 +1,4 @@
+import { webOpen } from "@/lib/launch";
 import Link from "next/link";
 import { button } from "@/components/site";
 import { PriceTable } from "./table";
@@ -16,12 +17,14 @@ export default function Pricing() {
         <h2 className="font-display text-2xl font-semibold">If you stop paying</h2>
         <p className="mt-3 text-muted">Your records stay, and you can still read, export and delete them. Nothing is deleted because a subscription ends.</p>
         <h2 className="mt-8 font-display text-2xl font-semibold">Can I buy it today?</h2>
-        <p className="mt-3 text-muted">Not yet. Payments open when the apps launch. Until then the free plan works on the web.</p>
+        <p className="mt-3 text-muted">Not yet. Payments open when the apps launch.{webOpen ? " Until then the free plan works on the web." : ""}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/login?mode=up" className={button.solid}>
-            Start free on the web
-          </Link>
-          <Link href="/waitlist" className={button.soft}>
+          {webOpen ? (
+            <Link href="/login?mode=up" className={button.solid}>
+              Start free on the web
+            </Link>
+          ) : null}
+          <Link href="/waitlist" className={webOpen ? button.soft : button.solid}>
             Join the waitlist
           </Link>
         </div>

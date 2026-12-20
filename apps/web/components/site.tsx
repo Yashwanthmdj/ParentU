@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Menu } from "lucide-react";
+import { webOpen } from "@/lib/launch";
 export const Mark = ({ size = 34 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
     <rect width="64" height="64" rx="18" fill="#315C53" />
@@ -41,9 +42,11 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <Link href="/login" className="whitespace-nowrap rounded-lg px-3 py-2 font-semibold text-brand hover:bg-sunken">
-              Sign in
-            </Link>
+            {webOpen ? (
+              <Link href="/login" className="whitespace-nowrap rounded-lg px-3 py-2 font-semibold text-brand hover:bg-sunken">
+                Sign in
+              </Link>
+            ) : null}
             <Link href="/waitlist" className={`${button.solid} min-h-11 px-4 max-sm:hidden`}>
               Join the waitlist
             </Link>

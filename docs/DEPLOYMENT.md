@@ -2,6 +2,14 @@
 
 Nothing has been deployed. These steps are written from the configuration and **have not been run against hosted services**. Try them on a staging project first.
 
+## Launch site only (public pages and waitlist)
+
+Sign-in stays closed, and no family data is involved.
+
+1. Make a new, empty Supabase project. Run `supabase/launch/waitlist.sql` in its SQL editor. Sign-ups appear in the Table Editor under `waitlist_signups`.
+2. Make a Vercel project with root folder `apps/web`. Set `NEXT_PUBLIC_LAUNCH=waitlist`, `NEXT_PUBLIC_APP_ENV=production`, `NEXT_PUBLIC_SITE_URL`, and the project's address and publishable key.
+3. Check it: `SITE=https://… node tests/e2e/launch.check.ts`.
+
 ## Order
 
 1. **Supabase.** Create a project (Postgres 17) in the chosen region. `supabase link`, then `supabase db push`, `supabase config push`, `supabase functions deploy`. Turn on daily backups and, before real users, point-in-time recovery.

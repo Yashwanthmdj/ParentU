@@ -64,6 +64,15 @@ test("the waitlist checks the address, saves it once, and ignores bots", async (
   await page.getByLabel("Email").fill(email);
   await button(page, "Join the waitlist").click();
   await expect(page.getByRole("status")).toContainText("You're on the list");
+  // Joining offers the app, and says honestly that it isn't out yet.
+  const soon = page.getByRole("dialog", { name: "The app is coming very soon" });
+  await expect(soon).toContainText("Android: very soon on Google Play");
+  await expect(soon).toContainText("iPhone: very soon on the App Store");
+  await a11y(page);
+  await button(page, "Got it").click();
+  await expect(soon).toBeHidden();
+  await button(page, "Download for Android").click();
+  await expect(soon).toBeVisible();
   await request.post("/api/form", { data: { kind: "waitlist", email: `bot.${email}`, country: "IN", website: "spam" } });
   expect((await sql<{ n: string }>("select count(*) n from public.waitlist_signups where email in ($1, $2)", [email, `bot.${email}`]))[0]!.n).toBe("1");
 });

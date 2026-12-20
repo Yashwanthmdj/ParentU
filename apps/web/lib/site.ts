@@ -1,3 +1,4 @@
+import { webOpen } from "./launch.ts";
 export const site = { url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000", support: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? null };
 /** Shown on the pricing page. tests/integration checks these against the plans table, which is what billing uses. */
 export const prices = { IN: { currency: "INR", month: 4900, year: 49900 }, US: { currency: "USD", month: 299, year: 2999 } } as const;
@@ -202,12 +203,14 @@ export const pages: Record<string, Page> = {
   },
   download: {
     title: "Get the app",
-    description: "ParentOS for iPhone, Android and the web.",
+    description: "ParentOS for iPhone and Android is coming very soon.",
     lead: "The phone apps aren't in the App Store or Google Play yet. Join the waitlist and we'll email you once, when they are.",
     shot: "home",
     alt: "The ParentOS home screen",
     parts: [
-      s("Use it on the web", "The parent web app works in any modern browser, and is best for adding documents, planning the calendar and reviewing expenses."),
+      webOpen
+        ? s("Use it on the web", "The parent web app works in any modern browser, and is best for adding documents, planning the calendar and reviewing expenses.")
+        : s("On the web, later", "A web version for parents opens with the apps. It is best for adding documents, planning the calendar and reviewing expenses."),
       s("On your phone, later", "The phone apps add location sharing, push notifications, app lock and the child companion mode."),
     ],
   },

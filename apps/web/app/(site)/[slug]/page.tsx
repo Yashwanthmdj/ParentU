@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GetApp } from "@/components/get-app";
+import { webOpen } from "@/lib/launch";
 import { button, Phone } from "@/components/site";
 import { legalNote, pages } from "@/lib/site";
 export const dynamicParams = false;
@@ -57,14 +59,21 @@ export default async function Info({ params }: P) {
             </section>
           ))}
         </div>
+        {slug === "download" ? (
+          <div className="mt-6">
+            <GetApp />
+          </div>
+        ) : null}
         {p.legal ? null : (
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/waitlist" className={button.solid}>
               Join the waitlist
             </Link>
-            <Link href={slug === "help" ? "/contact" : "/login?mode=up"} className={button.soft}>
-              {slug === "help" ? "Contact us" : "Use it on the web"}
-            </Link>
+            {slug === "help" || webOpen ? (
+              <Link href={slug === "help" ? "/contact" : "/login?mode=up"} className={button.soft}>
+                {slug === "help" ? "Contact us" : "Use it on the web"}
+              </Link>
+            ) : null}
           </div>
         )}
       </div>
