@@ -18,3 +18,4 @@ for (const p of ["/login", "/login?mode=up", "/app", "/app/settings", "/join", "
 for (const b of bad) console.error(`✘ ${b}`);
 console.log(`${seen.size} pages checked, ${bad.length} problems`);
 process.exit(bad.length ? 1 : 0);
+export {};
